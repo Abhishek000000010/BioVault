@@ -83,7 +83,7 @@ const ScreenWrapper = ({ children, key }: { children: React.ReactNode, key?: Rea
     <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-biovault-blue/10 blur-[120px] rounded-full pointer-events-none" />
     <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-biovault-purple/10 blur-[120px] rounded-full pointer-events-none" />
     
-    <div className="relative z-10 flex flex-col h-full">
+    <div className="relative z-10 flex-1 flex flex-col">
       {children}
     </div>
   </motion.div>
@@ -144,6 +144,16 @@ export default function App() {
   const [isSimulatingBackup, setIsSimulatingBackup] = useState(false);
   const [ethPriceUsd, setEthPriceUsd] = useState<number | null>(null);
   const [isResolvingENS, setIsResolvingENS] = useState(false);
+  const [showInitialSplash, setShowInitialSplash] = useState(true);
+
+  useEffect(() => {
+    if (showInitialSplash) {
+      const timer = setTimeout(() => {
+        setShowInitialSplash(false);
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [showInitialSplash]);
 
   useEffect(() => {
     if (user && !username) {
@@ -406,204 +416,235 @@ export default function App() {
   };
 
   // --- Screen 1: Splash ---
-  const SplashScreen = () => (
-    <ScreenWrapper key="splash">
-      <div className="flex-1 flex flex-col items-center justify-center text-center relative">
-        {/* Animated Background Elements */}
-        <div className="absolute inset-0 -z-10 overflow-visible">
-          <motion.div 
-            animate={{ 
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.5, 0.3],
-              rotate: [0, 90, 0]
-            }}
-            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-            className="absolute top-1/4 left-1/4 w-64 h-64 bg-biovault-purple/20 blur-[100px] rounded-full"
-          />
-          <motion.div 
-            animate={{ 
-              scale: [1, 1.3, 1],
-              opacity: [0.2, 0.4, 0.2],
-              rotate: [0, -90, 0]
-            }}
-            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-            className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-biovault-blue/20 blur-[120px] rounded-full"
-          />
-        </div>
-
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="relative mb-12"
-        >
-          <div className="w-28 h-28 rounded-[32px] glass flex items-center justify-center relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-biovault-purple/20 to-biovault-blue/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+  const SplashScreen = () => {
+    if (showInitialSplash) {
+      return (
+        <ScreenWrapper key="initial-splash">
+          <div className="flex-1 flex flex-col items-center justify-center -mt-16">
             <motion.div
-              animate={{ rotate: [0, 5, -5, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              className="relative"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ 
+                opacity: [0, 1, 1, 0],
+                scale: [0.9, 1, 1, 1.05]
+              }}
+              transition={{ 
+                duration: 4, 
+                times: [0, 0.2, 0.8, 1],
+                ease: "easeInOut" 
+              }}
+              className="flex flex-col items-center relative"
             >
-              <Shield size={56} className="text-biovault-blue filter drop-shadow-[0_0_15px_rgba(79,142,247,0.5)]" />
-              <Fingerprint size={24} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white" />
-            </motion.div>
-            <div className="absolute inset-0 gradient-border opacity-30" />
-          </div>
-          
-          <motion.div 
-            animate={{ opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
-            transition={{ duration: 3, repeat: Infinity }}
-            className="absolute -inset-4 border border-biovault-blue/20 rounded-[40px] pointer-events-none"
-          />
-        </motion.div>
-
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
-        >
-          <h1 className="text-5xl font-black mb-4 tracking-tight">
-            Bio<span className="gradient-text">Vault</span>
-          </h1>
-          <div className="space-y-1">
-            <p className="text-lg font-bold text-white tracking-wide uppercase">Your Biometrics. Your Keys. Your Control.</p>
-            <p className="text-xs font-medium text-white/40 tracking-wider">No seed phrases. No passwords. Just you.</p>
-          </div>
-        </motion.div>
-
-        <div className="w-full max-w-xs space-y-4">
-          <motion.div 
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="space-y-3"
-          >
-            <div className="relative group">
-              <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-biovault-blue transition-colors" />
-              <input 
-                type="text" 
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-biovault-blue/50 focus:bg-white/10 transition-all font-medium"
-              />
-            </div>
-
-            <AnimatePresence>
-              {showPinInput && (
+              <div className="w-32 h-32 rounded-[40px] gradient-bg flex items-center justify-center mb-10 shadow-[0_0_50px_rgba(139,92,246,0.4)] relative">
+                <Shield size={64} className="text-white filter drop-shadow-lg" />
                 <motion.div 
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="relative group"
-                >
-                  <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-biovault-blue transition-colors" />
-                  <input 
-                    type="password" 
-                    placeholder="Enter 4-digit PIN"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    maxLength={4}
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-biovault-blue/50 focus:bg-white/10 transition-all font-medium tracking-[0.3em]"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  animate={{ opacity: [0.3, 0.6, 0.3], scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="absolute -inset-4 border border-biovault-blue/20 rounded-[48px]"
+                />
+              </div>
+              
+              <h1 className="text-6xl font-black tracking-tighter uppercase mb-2">
+                Bio<span className="text-biovault-blue">Vault</span>
+              </h1>
+              <div className="flex items-center justify-center gap-3 w-full">
+                <div className="h-[1px] w-8 bg-biovault-blue/30" />
+                <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.3em] whitespace-nowrap">
+                  Secure Biometric Enclave
+                </p>
+                <div className="h-[1px] w-8 bg-biovault-blue/30" />
+              </div>
+            </motion.div>
+          </div>
+        </ScreenWrapper>
+      );
+    }
+
+    return (
+      <ScreenWrapper key="splash-form">
+        <div className="flex-1 flex flex-col items-center justify-center text-center relative pt-20 pb-12">
+          {/* Animated Background Elements */}
+          <div className="absolute inset-0 -z-10 overflow-visible">
+            <motion.div 
+              animate={{ 
+                scale: [1, 1.2, 1],
+                opacity: [0.3, 0.5, 0.3],
+                rotate: [0, 90, 0]
+              }}
+              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+              className="absolute top-1/4 left-1/4 w-64 h-64 bg-biovault-purple/20 blur-[100px] rounded-full"
+            />
+            <motion.div 
+              animate={{ 
+                scale: [1, 1.3, 1],
+                opacity: [0.2, 0.4, 0.2],
+                rotate: [0, -90, 0]
+              }}
+              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-biovault-blue/20 blur-[120px] rounded-full"
+            />
+          </div>
+
+          <motion.div 
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="relative mb-12"
+          >
+            <div className="w-24 h-24 rounded-[32px] glass flex items-center justify-center relative overflow-hidden group">
+              <div className="absolute inset-0 bg-gradient-to-br from-biovault-purple/20 to-biovault-blue/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <motion.div
+                animate={{ rotate: [0, 5, -5, 0] }}
+                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+                className="relative"
+              >
+                <Shield size={48} className="text-biovault-blue filter drop-shadow-[0_0_15px_rgba(79,142,247,0.5)]" />
+                <Fingerprint size={24} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white" />
+              </motion.div>
+              <div className="absolute inset-0 gradient-border opacity-30" />
+            </div>
+            
+            <motion.div 
+              animate={{ opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="absolute -inset-4 border border-biovault-blue/20 rounded-[40px] pointer-events-none"
+            />
           </motion.div>
 
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="space-y-3"
+            transition={{ delay: 0.3 }}
           >
-            {showPinInput ? (
-              <button 
-                onClick={() => loginWithPin('authenticate')}
-                disabled={isAuthorizing}
-                className="w-full py-4 rounded-2xl gradient-bg font-bold text-lg shadow-[0_0_30px_rgba(79,142,247,0.3)] hover:shadow-[0_0_40px_rgba(79,142,247,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-60"
-              >
-                {isAuthorizing ? (
-                  <Loader2 size={24} className="animate-spin" />
-                ) : (
-                  <><Lock size={22} /> Confirm & Login</>
+            <h1 className="text-5xl font-black mb-4 tracking-tight">
+              Bio<span className="gradient-text">Vault</span>
+            </h1>
+            <div className="space-y-1">
+              <p className="text-lg font-bold text-white tracking-wide uppercase">Your Biometrics. Your Keys. Your Control.</p>
+              <p className="text-xs font-medium text-white/40 tracking-wider">No seed phrases. No passwords. Just you.</p>
+            </div>
+          </motion.div>
+
+          <div className="w-full max-w-xs space-y-4">
+            <motion.div 
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="space-y-3"
+            >
+              <div className="relative group">
+                <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-biovault-blue transition-colors" />
+                <input 
+                  type="text" 
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-biovault-blue/50 focus:bg-white/10 transition-all font-medium"
+                />
+              </div>
+
+              <AnimatePresence>
+                {showPinInput && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="relative group"
+                  >
+                    <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-biovault-blue transition-colors" />
+                    <input 
+                      type="password" 
+                      placeholder="Enter 4-digit PIN"
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value)}
+                      maxLength={4}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-biovault-blue/50 focus:bg-white/10 transition-all font-medium tracking-[0.3em]"
+                    />
+                  </motion.div>
                 )}
-              </button>
-            ) : (
-              <button 
-                onClick={() => {
-                  if (!username) {
-                    showNotification("Please enter a username", "info");
-                    return;
-                  }
-                  triggerBiometricSelection('authenticate', () => navigate('dashboard'));
-                }}
-                disabled={isAuthorizing}
-                className="w-full py-4 rounded-2xl gradient-bg font-bold text-lg shadow-[0_0_30px_rgba(79,142,247,0.3)] hover:shadow-[0_0_40px_rgba(79,142,247,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-60"
-              >
-                {isAuthorizing ? (
-                  <Loader2 size={24} className="animate-spin" />
-                ) : (
-                  <><Fingerprint size={22} /> Login with BioVault</>
-                )}
-              </button>
-            )}
-            
-            <div className="grid grid-cols-2 gap-3">
-              <button 
-                onClick={() => {
-                  setUsername("demo_user");
-                  setTimeout(() => {
+              </AnimatePresence>
+            </motion.div>
+
+            <motion.div
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="space-y-3"
+            >
+              {showPinInput ? (
+                <button 
+                  onClick={() => loginWithPin('authenticate')}
+                  disabled={isAuthorizing}
+                  className="w-full py-4 rounded-2xl gradient-bg font-bold text-lg shadow-[0_0_30px_rgba(79,142,247,0.3)] hover:shadow-[0_0_40px_rgba(79,142,247,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-60"
+                >
+                  {isAuthorizing ? (
+                    <Loader2 size={24} className="animate-spin" />
+                  ) : (
+                    <><Lock size={22} /> Confirm & Login</>
+                  )}
+                </button>
+              ) : (
+                <button 
+                  onClick={() => {
+                    if (!username) {
+                      showNotification("Please enter a username", "info");
+                      return;
+                    }
                     triggerBiometricSelection('authenticate', () => navigate('dashboard'));
-                  }, 100);
-                }}
-                className="py-3 rounded-2xl glass-button font-bold text-sm flex items-center justify-center gap-2 border-white/10"
-              >
-                <FlaskConical size={18} className="text-biovault-cyan" /> Quick Demo
-              </button>
+                  }}
+                  disabled={isAuthorizing}
+                  className="w-full py-4 rounded-2xl gradient-bg font-bold text-lg shadow-[0_0_30px_rgba(79,142,247,0.3)] hover:shadow-[0_0_40px_rgba(79,142,247,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-60"
+                >
+                  {isAuthorizing ? (
+                    <Loader2 size={24} className="animate-spin" />
+                  ) : (
+                    <><Fingerprint size={22} /> Login with BioVault</>
+                  )}
+                </button>
+              )}
+              
               <button 
                 onClick={() => setShowPinInput(!showPinInput)}
-                className="py-3 rounded-2xl glass-button font-bold text-sm flex items-center justify-center gap-2 border-white/10"
+                className="w-full py-4 rounded-2xl glass-button font-bold text-sm flex items-center justify-center gap-2 border-white/10"
               >
                 <Lock size={18} className="text-white/60" /> {showPinInput ? 'Fallback' : 'PIN Login'}
               </button>
-            </div>
 
-            <button 
-              onClick={() => navigate('registration')}
-              className="w-full py-4 text-white/40 font-bold text-[10px] tracking-[0.3em] uppercase hover:text-white transition-all active:scale-95"
-            >
-              — Create New Wallet —
-            </button>
-          </motion.div>
-        </div>
-      </div>
-
-      <motion.div 
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        className="pb-12 flex flex-col items-center gap-6"
-      >
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-3 py-2.5 px-5 rounded-full bg-white/[0.02] border border-white/5 backdrop-blur-sm">
-            <div className="flex -space-x-1.5">
-              {[1,2,3].map(i => (
-                <div key={i} className="w-5 h-5 rounded-full border border-biovault-bg bg-white/10 ring-1 ring-white/5" />
-              ))}
-            </div>
-            <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">
-              1,240+ Users Protected
-            </span>
-          </div>
-          
-          <div className="flex items-center gap-2 text-[8px] font-black text-biovault-blue/20 uppercase tracking-[0.3em] mt-4">
-            <Shield size={10} /> MILITARY GRADE BIOMETRIC ENCRYPTION ACTIVE
+              <button 
+                onClick={() => navigate('registration')}
+                className="w-full py-4 text-white/40 font-bold text-[10px] tracking-[0.3em] uppercase hover:text-white transition-all active:scale-95"
+              >
+                — Create New Wallet —
+              </button>
+            </motion.div>
           </div>
         </div>
-      </motion.div>
-    </ScreenWrapper>
-  );
+
+        <motion.div 
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.6 }}
+          className="pb-12 flex flex-col items-center gap-6"
+        >
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center gap-3 py-2.5 px-5 rounded-full bg-white/[0.02] border border-white/5 backdrop-blur-sm">
+              <div className="flex -space-x-1.5">
+                {[1,2,3].map(i => (
+                  <div key={i} className="w-5 h-5 rounded-full border border-biovault-bg bg-white/10 ring-1 ring-white/5" />
+                ))}
+              </div>
+              <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">
+                1,240+ Users Protected
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-2 text-[8px] font-black text-biovault-blue/20 uppercase tracking-[0.3em] mt-4">
+              <Shield size={10} /> MILITARY GRADE BIOMETRIC ENCRYPTION ACTIVE
+            </div>
+          </div>
+        </motion.div>
+      </ScreenWrapper>
+    );
+  };
 
   // --- Screen 2: Registration ---
   const RegistrationScreen = () => {
@@ -771,7 +812,9 @@ export default function App() {
           <button 
             onClick={() => {
               logout();
-              navigate('splash');
+              setShowInitialSplash(true);
+              setCurrentScreen('splash');
+              setUsername('');
             }}
             className="w-10 h-10 rounded-xl glass flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-all"
           >
@@ -1195,13 +1238,14 @@ export default function App() {
     const knownContacts = [
       { name: 'Rahul S.', addr: '0x1A2B3C4D5E6F78901234567890ABCDEF12345678', img: 'R' },
       { name: 'Sarah J.', addr: '0x8F7E6D5C4B3A29182736450918273645DEF09182', img: 'S' },
-      { name: 'Mike T.', addr: '0xFEDCBA098765432109876543210987654321098', img: 'M' }
+      { name: 'Mike T.', addr: '0xFEDCBA0987654321098765432109876543210987', img: 'M' }
     ];
     const matchup = knownContacts.find(c => 
       c.addr.toLowerCase() === (sendRecipient || '').toLowerCase() ||
       c.name.toLowerCase() === (sendRecipient || '').toLowerCase()
     );
     const dispName = matchup ? matchup.name : (sendRecipient ? (sendRecipient.startsWith('0x') ? `${sendRecipient.substring(0,6)}...${sendRecipient.substring(sendRecipient.length-4)}` : sendRecipient) : 'No Recipient');
+    const recipientAddr = matchup ? matchup.addr : sendRecipient;
 
     return (
       <ScreenWrapper key="send">
@@ -1412,10 +1456,13 @@ export default function App() {
                         setShowAuthPopup(false);
                         try {
                           setIsSimulatingTx(true);
-                          const recipientAddr = matchup?.addr || sendRecipient;
+                          
+                          // Resolve recipient address from contacts or use verbatim
+                          console.log("SENDING TX TO:", recipientAddr, "AMOUNT:", sendAmount);
                           const tx = await sendWalletTransaction(user, recipientAddr, sendAmount);
                           setLastTx(tx);
                           setTxExplanation(null);
+                          console.log("TX BROADCAST SUCCESS:", tx.hash);
                           
                           // Simulation delay for "Tech Feel"
                           await new Promise(r => setTimeout(r, 4500));
@@ -1424,9 +1471,9 @@ export default function App() {
                           setShowAuthPopup(false);
                           navigate('success');
                           loadWalletData();
-                        } catch(err) {
+                        } catch(err: any) {
                           setIsSimulatingTx(false);
-                          showNotification("Authorization failed", "info");
+                          showNotification(err.message || "Authorization failed", "info");
                         }
                       });
                     }}
@@ -1497,23 +1544,9 @@ export default function App() {
                               return;
                             }
 
-                            const recipientAddr = matchup?.addr || sendRecipient;
+
                             try {
                               setIsSimulatingTx(true);
-                              if (!sendAmount || !sendRecipient || !user) {
-                                setIsAuthorizing(false);
-                                setIsSimulatingTx(false);
-                                return;
-                              }
-                              
-                              if (pin !== '' && authPin !== pin) {
-                                showNotification("Invalid Security PIN", "info");
-                                setIsAuthorizing(false);
-                                setIsSimulatingTx(false);
-                                return;
-                              }
-
-                              const recipientAddr = matchup?.addr || sendRecipient;
                               const tx = await sendWalletTransaction(user, recipientAddr, sendAmount);
                               setLastTx(tx);
                               setTxExplanation(null);
@@ -1528,11 +1561,11 @@ export default function App() {
                               navigate('success');
                               loadWalletData();
                             } catch(err: any) {
-                              // 2. Clear error reporting: Show what actually went wrong (e.g. balance)
                               showNotification(err.message || "Transaction Failed", "info");
-                              console.error(err);
+                              console.error("TX ERROR:", err);
                             } finally {
                               setIsAuthorizing(false);
+                              setIsSimulatingTx(false);
                             }
                           }, 1500);
                         }}
@@ -2421,16 +2454,22 @@ export default function App() {
                   />
                   <Fingerprint size={100} className="text-biovault-blue relative z-20" />
                 </div>
-                <motion.p
-                  animate={{ opacity: [1, 0.5, 1] }}
-                  transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="mt-12 text-xl font-bold tracking-[0.2em] text-biovault-blue uppercase"
+                <motion.div
+                  animate={{ opacity: [1, 0.7, 1] }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                  className="mt-12 text-center px-8"
                 >
-                  Authorizing BioVault...
-                </motion.p>
-                <p className="text-white/40 text-[10px] uppercase tracking-widest mt-2">
-                  ENCRYPTED FINGERPRINT MATCHING
-                </p>
+                  <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-2">
+                    Authorizing <span className="text-biovault-blue">BioVault</span>
+                  </h2>
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="h-[1px] w-4 bg-biovault-blue/30" />
+                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.3em] whitespace-nowrap">
+                      Encrypted Fingerprint Matching
+                    </p>
+                    <div className="h-[1px] w-4 bg-biovault-blue/30" />
+                  </div>
+                </motion.div>
               </motion.div>
             </motion.div>
           )}
