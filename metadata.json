@@ -1,0 +1,5 @@
+{
+  "name": "BioVault",
+  "description": "A biometric-secured decentralized crypto wallet that replaces private keys with fingerprint and face ID authentication.",
+  "requestFramePermissions": ["camera", "microphone"]
+}
